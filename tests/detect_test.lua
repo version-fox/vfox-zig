@@ -19,7 +19,7 @@ local plugin = test.load({
     env = {
         HOME = "/home/u",
         VFOX_HOME = "/srv/vfox",
-        PATH = "/usr/bin:/home/u/bin:/home/u/.asdf/shims:/home/u/.vfox/cache/zig/v-0.12.1/bin:/srv/vfox/bin:/srv/VFox/bin:/srv/vfox-tools:/tmp/other/cache/zig/v-0.14.1/zig-0.14.1:relative/bin",
+        PATH = "/usr/bin:/home/u/bin:/home/u/.asdf/shims:/home/u/.vfox/cache/zig/v-0.12.1/bin:/srv/vfox/bin:/srv/VFox/bin:/srv/vfox-tools:/tmp/other/cache/zig/v-0.14.1/zig-0.14.1:/opt/homebrew/bin:/shared/bin:/unreadable/bin:relative/bin",
     },
 })
 
@@ -120,6 +120,21 @@ add_zig("/srv/vfox-tools", "0.15.0")
 -- only in letter case is another directory, so it is reported.
 add_zig("/srv/VFox/bin", "0.15.1")
 
+-- Packaged Zig keeps its standard library in the keg, above bin.
+local keg = "/opt/homebrew/Cellar/zig/0.17.1"
+files["/opt/homebrew/bin/zig"] = true
+links["/opt/homebrew/bin/zig"] = keg .. "/bin/zig"
+add_zig(keg .. "/bin", "0.17.1", false)
+files[keg .. "/lib/zig/std/std.zig"] = true
+children[keg .. "/bin"] = { "zig" }
+
+-- Only an isolated bin can be added to PATH. An unreadable listing gives no proof.
+add_zig("/shared/bin", "0.18.0", false)
+files["/shared/lib/zig/std/std.zig"] = true
+children["/shared/bin"] = { "zig", "clang" }
+add_zig("/unreadable/bin", "0.19.0", false)
+files["/unreadable/lib/zig/std/std.zig"] = true
+
 -- mise keeps a directory per version; a second level is searched too.
 local mise = "/home/u/.local/share/mise/installs/zig"
 children[norm(mise)] = { "0.14.0-dev.2577+271452d22", "0.9.1" }
@@ -145,6 +160,7 @@ local expected = {
     "0.14.0-dev.2577+271452d22 /home/u/.local/share/mise/installs/zig/0.14.0-dev.2577+271452d22 (installed by mise)",
     "0.15.0 /srv/vfox-tools (on PATH)",
     "0.15.1 /srv/VFox/bin (on PATH)",
+    "0.17.1 /opt/homebrew/Cellar/zig/0.17.1/bin (on PATH)",
 }
 assert(
     #lines == #expected,

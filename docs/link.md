@@ -22,7 +22,7 @@ vfox lists what the plugin found and links what you pick. `vfox link --detect -y
 A directory is reported when all of these hold:
 
 - it holds the `zig` executable (`zig.exe` on Windows);
-- the standard library sits beside it, at `lib/std/std.zig`, which is the layout of the official archives and what vfox links, so zig finds its library through PATH;
+- the standard library is in `lib/std/std.zig` beside the executable, as in the official archives, or in `lib/zig/std/std.zig` under the package prefix on macOS or Linux. In the packaged layout, the executable must be the only entry in the package's `bin` listing, because vfox adds that directory to PATH;
 - `zig version` runs and prints a version, which is the name the install gets (`0.13.0`, or `0.14.0-dev.2577+271452d22` for a development build).
 
 These are left out:
@@ -34,7 +34,7 @@ These are left out:
 
 The checks for vfox's own installs and for shim directories ignore letter case on Windows and macOS, whose file systems ignore case by default. Everywhere else, Linux included, names are compared as spelled: `/srv/VFox/bin` is not inside `VFOX_HOME=/srv/vfox`, so a zig there is reported.
 
-A copy without its `lib/std` is left out, because zig could not find its library there and linking it would give a broken `zig`.
+A copy without a standard library in either layout is left out, because zig could not find its library there.
 
 ## Linking by hand
 
