@@ -13,7 +13,7 @@ hooks/env_keys.lua            PATH，使 zig 可以运行
 hooks/pre_use.lua             vfox use：名字指向的已安装版本
 hooks/detect.lua              vfox link --detect：机器上已有的 zig
 lib/util.lua                  索引、名字、排序和平台
-lib/detect_zig.lua            通过可执行文件和 lib/std 找到 zig 的安装
+lib/detect_zig.lua            检测压缩包和独占 bin 目录的 Zig 安装
 tests/*_test.lua              离线的 hook 测试，由 vfox plugin test 运行
 tests/fixtures/index/         测试应答所用的两个索引的副本
 tests/e2e/                    端到端检查，一个同时用于 Linux 和 Windows 的 Go 测试

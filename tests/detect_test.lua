@@ -19,7 +19,7 @@ local plugin = test.load({
     env = {
         HOME = "/home/u",
         VFOX_HOME = "/srv/vfox",
-        PATH = "/usr/bin:/home/u/bin:/home/u/.asdf/shims:/home/u/.vfox/cache/zig/v-0.12.1/bin:/srv/vfox/bin:/srv/VFox/bin:/srv/vfox-tools:/tmp/other/cache/zig/v-0.14.1/zig-0.14.1:/opt/homebrew/bin:/shared/bin:/unreadable/bin:relative/bin",
+        PATH = "/usr/bin:/home/u/bin:/home/u/.asdf/shims:/home/u/.vfox/cache/zig/v-0.12.1/bin:/srv/vfox/bin:/srv/VFox/bin:/srv/vfox-tools:/tmp/other/cache/zig/v-0.14.1/zig-0.14.1:/opt/homebrew/bin:/shared/bin:/unreadable/bin:/packaged/sbin:relative/bin",
     },
 })
 
@@ -134,6 +134,11 @@ files["/shared/lib/zig/std/std.zig"] = true
 children["/shared/bin"] = { "zig", "clang" }
 add_zig("/unreadable/bin", "0.19.0", false)
 files["/unreadable/lib/zig/std/std.zig"] = true
+
+-- The packaged layout requires a directory named bin, even with one executable.
+add_zig("/packaged/sbin", "0.20.0", false)
+files["/packaged/lib/zig/std/std.zig"] = true
+children["/packaged/sbin"] = { "zig" }
 
 -- mise keeps a directory per version; a second level is searched too.
 local mise = "/home/u/.local/share/mise/installs/zig"

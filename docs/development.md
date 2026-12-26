@@ -13,7 +13,7 @@ hooks/env_keys.lua            PATH, so that zig runs
 hooks/pre_use.lua             vfox use: the installed version a name refers to
 hooks/detect.lua              vfox link --detect: the zig already on the machine
 lib/util.lua                  the indexes, the names, the order and the platform
-lib/detect_zig.lua            finding zig installs by their executable and lib/std
+lib/detect_zig.lua            finding archive and isolated package-bin Zig installations
 tests/*_test.lua              offline hook tests, run by vfox plugin test
 tests/fixtures/index/         copies of the two indexes the tests answer with
 tests/e2e/                    the end-to-end checks, one Go test for Linux and Windows

@@ -2,7 +2,7 @@
 
 [中文](zh-CN/link.md) | [English](link.md)
 
-If a Zig is already on the machine (from a package manager, Scoop, Homebrew, mise, asdf, zvm, or a copy you unpacked yourself), `vfox link --detect zig` adopts it instead of downloading another copy. It needs vfox 1.1.0 or later (`vfox --version`).
+`vfox link --detect zig` can link an existing Zig from Homebrew, Scoop, mise, asdf, zvm, an unpacked archive, or another package that meets the checks below. It needs vfox 1.1.0 or later (`vfox --version`).
 
 ```bash
 vfox link --detect zig
@@ -12,7 +12,7 @@ vfox lists what the plugin found and links what you pick. `vfox link --detect -y
 
 ## What it finds
 
-- Every `zig` (`zig.exe` on Windows) in the directories of `PATH`, which covers Homebrew, the system packages and the `PATH` entries you set up yourself. A symbolic link is followed to the directory that really holds the executable, so `/usr/bin/zig` that links to `/usr/lib/zig/zig` is reported as `/usr/lib/zig`.
+- The directories on `PATH` are searched for `zig` (`zig.exe` on Windows). Package installs are subject to the layout checks below. A symbolic link is followed to the directory that really holds the executable, so `/usr/bin/zig` that links to `/usr/lib/zig/zig` is reported as `/usr/lib/zig`.
 - The version managers, on Linux and macOS: mise (`~/.local/share/mise/installs/zig`), asdf (`~/.asdf/installs/zig`) and zvm (`~/.zvm`). Each keeps a directory per version, and mise and asdf are searched one level deeper as well, since they can keep the zig in a folder inside a version's directory. On Windows, mise (`%USERPROFILE%\.local\share\mise\installs\zig`) and zvm (`%USERPROFILE%\.zvm`) are searched the same way.
 - Scoop's apps (`%USERPROFILE%\scoop\apps\zig`) on Windows.
 - The system directories: `/usr/local`, `/opt` and `/usr/lib` on Linux and macOS, and `C:\Program Files\zig` on Windows. Each is searched itself and one level below it, so `/opt/zig-linux-x86_64-0.12.1` is found.
@@ -30,6 +30,7 @@ These are left out:
 - vfox's own installs: everything under its home directory, which is `VFOX_HOME` when that is set and a `.vfox` directory otherwise, and any `cache/zig/v-<version>` directory, where vfox keeps each install, whichever home it was made in;
 - shim directories, such as `~/.asdf/shims`, `~/.local/share/mise/shims`, or Chocolatey's `bin`. A shim runs whichever version the manager selected, not the one beside it;
 - relative entries on `PATH`;
+- a packaged Zig in a shared directory such as `/usr/bin`, even when its standard library is under the package prefix. Link it by hand if you want vfox to add that directory to `PATH`;
 - a version that is already installed or linked, and a second copy of a version that was found already (the first one found is kept, and `PATH` comes first).
 
 The checks for vfox's own installs and for shim directories ignore letter case on Windows and macOS, whose file systems ignore case by default. Everywhere else, Linux included, names are compared as spelled: `/srv/VFox/bin` is not inside `VFOX_HOME=/srv/vfox`, so a zig there is reported.
@@ -38,12 +39,14 @@ A copy without a standard library in either layout is left out, because zig coul
 
 ## Linking by hand
 
-Where `--detect` does not look, link the directory by hand. Give the directory that holds the `zig` executable, with its `lib` beside it:
+To link a copy that `--detect` leaves out, give vfox the directory holding the executable. For an unpacked archive, that is the directory beside its `lib` folder.
 
 ```bash
 vfox link zig@0.12.1 /opt/zig-linux-x86_64-0.12.1
 vfox use --global zig@0.12.1
 ```
+
+For a packaged Zig that shares a `bin` directory, give vfox that directory. For example, use `vfox link zig@0.17.1 /usr/bin` if that is where this release's executable lives. Using the link adds the shared directory to `PATH`.
 
 ## Removing a link
 
