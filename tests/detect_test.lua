@@ -19,7 +19,7 @@ local plugin = test.load({
     env = {
         HOME = "/home/u",
         VFOX_HOME = "/srv/vfox",
-        PATH = "/usr/bin:/home/u/bin:/home/u/.asdf/shims:/home/u/.vfox/cache/zig/v-0.12.1/bin:/srv/vfox/bin:/srv/VFox/bin:/srv/vfox-tools:/tmp/other/cache/zig/v-0.14.1/zig-0.14.1:/opt/homebrew/bin:/shared/bin:/unreadable/bin:/packaged/sbin:relative/bin",
+        PATH = "/usr/bin:/home/u/bin:/home/u/.asdf/shims:/home/u/.vfox/cache/zig/v-0.12.1/bin:/srv/vfox/bin:/srv/VFox/bin:/srv/vfox-tools:/tmp/other/cache/zig/v-0.14.1/zig-0.14.1:/opt/homebrew/bin:/shared/bin:/unreadable/bin:/packaged/sbin:/nolib/bin:relative/bin",
     },
 })
 
@@ -47,7 +47,7 @@ end
 
 -- Answers each command the detection runs, as the shell would.
 local function answer(command)
-    local dir = command:match("^ls %-1 '(.-)' 2>/dev/null$")
+    local dir = command:match("^QUOTING_STYLE=literal ls %-1 '(.-)' 2>/dev/null$")
     if dir then
         return children[norm(dir)] or {}
     end
@@ -139,6 +139,10 @@ files["/unreadable/lib/zig/std/std.zig"] = true
 add_zig("/packaged/sbin", "0.20.0", false)
 files["/packaged/lib/zig/std/std.zig"] = true
 children["/packaged/sbin"] = { "zig" }
+
+-- A zig alone in its bin still needs the standard library under the prefix.
+add_zig("/nolib/bin", "0.21.0", false)
+children["/nolib/bin"] = { "zig" }
 
 -- mise keeps a directory per version; a second level is searched too.
 local mise = "/home/u/.local/share/mise/installs/zig"

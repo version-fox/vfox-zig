@@ -6,7 +6,7 @@
 
 ## 未发布
 
-- 如果 Zig 是软件包的 `bin` 目录中唯一的条目，`vfox link --detect zig` 现在可以检测到它。共享 `bin` 目录中的 Zig 仍会被跳过。见 [link.md](link.md)。
+- 在 Linux 和 macOS 上，如果 Zig 是软件包的 `bin` 目录中唯一的条目，`vfox link --detect zig` 现在可以检测到它。共享 `bin` 目录中的 Zig 仍会被跳过。见 [link.md](link.md)。
 
 ## 0.1.4（2026-11-22）
 

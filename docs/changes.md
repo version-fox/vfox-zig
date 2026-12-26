@@ -6,7 +6,7 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ## Unreleased
 
-- `vfox link --detect zig` now finds packaged Zig when it is alone in the package's `bin` directory. It still skips Zig in a shared `bin` directory. See [link.md](link.md).
+- On Linux and macOS, `vfox link --detect zig` now finds packaged Zig when it is alone in the package's `bin` directory. It still skips Zig in a shared `bin` directory. See [link.md](link.md).
 
 ## 0.1.4 (2026-11-22)
 

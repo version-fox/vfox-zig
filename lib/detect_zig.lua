@@ -103,7 +103,8 @@ function detect.list_children(dir)
     if is_windows() then
         command = "dir /b " .. quote(dir) .. " 2>nul"
     else
-        command = "ls -1 " .. quote(dir) .. " 2>/dev/null"
+        -- GNU ls reads QUOTING_STYLE from the environment, but these names are paths.
+        command = "QUOTING_STYLE=literal ls -1 " .. quote(dir) .. " 2>/dev/null"
     end
     local children = {}
     for _, line in ipairs(lines_of(command)) do

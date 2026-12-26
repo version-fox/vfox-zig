@@ -39,7 +39,7 @@ A copy without a standard library in either layout is left out, because zig coul
 
 ## Linking by hand
 
-To link a copy that `--detect` leaves out, give vfox the directory holding the executable. For an unpacked archive, that is the directory beside its `lib` folder.
+To link a copy that `--detect` leaves out, give vfox the directory holding the executable. For an unpacked archive, that is the directory that holds both `zig` and its `lib` folder.
 
 ```bash
 vfox link zig@0.12.1 /opt/zig-linux-x86_64-0.12.1
