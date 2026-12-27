@@ -13,7 +13,7 @@ hooks/env_keys.lua            PATH, so that zig runs
 hooks/pre_use.lua             vfox use: the installed version a name refers to
 hooks/detect.lua              vfox link --detect: the zig already on the machine
 lib/util.lua                  the indexes, the names, the order and the platform
-lib/detect_zig.lua            finding zig installs by their executable and lib/std
+lib/detect_zig.lua            finding archive and isolated package-bin Zig installations
 tests/*_test.lua              offline hook tests, run by vfox plugin test
 tests/fixtures/index/         copies of the two indexes the tests answer with
 tests/e2e/                    the end-to-end checks, one Go test for Linux and Windows
@@ -47,7 +47,7 @@ These are what the hooks rely on, and what the tests check.
 - A Mach build can have two addresses. `util.download_url` makes one HEAD request, to the first address, and falls back to the second only when the first does not answer with 200. A release has one address, so it makes no request.
 - `PreUse` returns a table or `nil`, never a bare string (vfox after 1.0.12 rejects a string). It returns `nil` for an installed name and for a bare or dotted number, so `use` reads no index for them.
 - `Detect` returns `{ version, path, note }`. `version` must be a name vfox accepts (letters, digits and `._+-`), and `path` is the directory that holds the zig executable.
-- `EnvKeys` puts the install directory on `PATH`. zig finds its library beside its executable, so nothing else is set.
+- `EnvKeys` puts the install directory on `PATH`. Zig uses the executable's location to find its library beside the executable or under the package prefix. No other environment variables are needed.
 
 ## Tests
 

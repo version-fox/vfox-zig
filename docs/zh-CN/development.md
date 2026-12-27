@@ -13,7 +13,7 @@ hooks/env_keys.lua            PATH，使 zig 可以运行
 hooks/pre_use.lua             vfox use：名字指向的已安装版本
 hooks/detect.lua              vfox link --detect：机器上已有的 zig
 lib/util.lua                  索引、名字、排序和平台
-lib/detect_zig.lua            通过可执行文件和 lib/std 找到 zig 的安装
+lib/detect_zig.lua            检测压缩包和独占 bin 目录的 Zig 安装
 tests/*_test.lua              离线的 hook 测试，由 vfox plugin test 运行
 tests/fixtures/index/         测试应答所用的两个索引的副本
 tests/e2e/                    端到端检查，一个同时用于 Linux 和 Windows 的 Go 测试
@@ -47,7 +47,7 @@ vfox 加载 `metadata.lua`，在命令需要时调用对应的 hook，并把 `PL
 - Mach 构建可以有两个地址。`util.download_url` 只对第一个地址发一次 HEAD 请求，只有它没有返回 200 时才回退到第二个。正式版只有一个地址，因此不发请求。
 - `PreUse` 返回表或 `nil`，绝不返回裸字符串（vfox 1.0.12 之后会拒绝字符串）。已安装的名字、裸的或带点的数字返回 `nil`，因此 `use` 对它们不读取索引。
 - `Detect` 返回 `{ version, path, note }`。`version` 必须是 vfox 接受的名字（字母、数字和 `._+-`），`path` 是存放 zig 可执行文件的目录。
-- `EnvKeys` 把安装目录放入 `PATH`。zig 在可执行文件旁边找自己的库，因此不需要设置其它变量。
+- `EnvKeys` 把安装目录放入 `PATH`。Zig 根据可执行文件所在的位置，在其旁边或软件包前缀下查找自己的库，因此无需设置其他环境变量。
 
 ## 测试
 

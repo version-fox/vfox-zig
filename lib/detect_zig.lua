@@ -15,9 +15,9 @@
 local util = require("util")
 
 --- Finds zig installations that are already on the machine, for `vfox link --detect zig`.
---- A zig is reported when its executable runs, `zig version` names it, and its
---- `lib/std` sits beside it, which is the layout vfox links: the directory is
---- the one holding the executable, so PATH reaches it and zig finds its library.
+--- A zig is reported when its executable runs, `zig version` names it, and it
+--- has a standard library. vfox links the directory holding the executable,
+--- so PATH reaches it and zig can locate the library.
 local detect = {}
 
 local function is_windows()
@@ -103,7 +103,8 @@ function detect.list_children(dir)
     if is_windows() then
         command = "dir /b " .. quote(dir) .. " 2>nul"
     else
-        command = "ls -1 " .. quote(dir) .. " 2>/dev/null"
+        -- GNU ls reads QUOTING_STYLE from the environment, but these names are paths.
+        command = "QUOTING_STYLE=literal ls -1 " .. quote(dir) .. " 2>/dev/null"
     end
     local children = {}
     for _, line in ipairs(lines_of(command)) do
@@ -230,6 +231,23 @@ local function path_dirs()
     return dirs
 end
 
+--- Checks the archive layout and the isolated bin directory of a package.
+local function has_library(home, binary)
+    if exists(detect.join(home, "lib", "std", "std.zig")) then
+        return true
+    end
+    if
+        is_windows()
+        or home:sub(-4) ~= "/bin"
+        or not exists(detect.join(parent(home), "lib", "zig", "std", "std.zig"))
+    then
+        return false
+    end
+    -- Linking the package's bin adds the whole directory to PATH.
+    local entries = detect.list_children(home)
+    return #entries == 1 and entries[1] == binary
+end
+
 --- Adds the zig in dir to found, unless its directory was seen already.
 local function consider(dir, note, found, seen)
     if dir == "" or skipped(dir) then
@@ -245,7 +263,7 @@ local function consider(dir, note, found, seen)
         return
     end
     seen[home] = true
-    if not exists(detect.join(home, "lib", "std", "std.zig")) then
+    if not has_library(home, binary) then
         return
     end
     local version = version_of(binary)
