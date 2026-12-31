@@ -140,7 +140,7 @@ local function version_of(executable_path)
     return nil
 end
 
---- Follows symbolic links, so that /usr/bin/zig names the directory the binary is really in.
+--- On Linux and macOS, follows symbolic links so /usr/bin/zig names the directory the binary is really in.
 local function real_path(path)
     if is_windows() then
         return path
@@ -299,6 +299,27 @@ local function roots()
         add(detect.join(profile, ".zvm"), "installed by zvm", 1)
         add(detect.join(profile, ".local", "share", "mise", "installs", "zig"), "installed by mise", 2)
         add(detect.join(program_files, "zig"), "system directory", 1)
+
+        -- WinGet's Links directory on PATH has no library. Look only in zig.zig packages
+        -- and the directory one level down where WinGet unpacks the archive.
+        local function add_winget_packages(packages)
+            for _, dir in ipairs(detect.list_children(packages)) do
+                if fold(dir):match("[/\\]zig%.zig_[^/\\]+$") then
+                    add(dir, "installed by WinGet", 1)
+                end
+            end
+        end
+
+        local local_data = os.getenv("LOCALAPPDATA") or ""
+        if local_data == "" and profile ~= "" then
+            local_data = detect.join(profile, "AppData", "Local")
+        end
+        if local_data ~= "" then
+            add_winget_packages(detect.join(local_data, "Microsoft", "WinGet", "Packages"))
+        end
+        if program_files ~= "" then
+            add_winget_packages(detect.join(program_files, "WinGet", "Packages"))
+        end
     else
         add(detect.join(home, ".local", "share", "mise", "installs", "zig"), "installed by mise", 2)
         add(detect.join(home, ".asdf", "installs", "zig"), "installed by asdf", 2)
