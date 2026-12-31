@@ -2,7 +2,7 @@
 
 [中文](link.md) | [English](../link.md)
 
-`vfox link --detect zig` 可以链接机器上已有的 Zig，例如通过 Homebrew、Scoop、mise、asdf、zvm 安装的版本、自己解压的副本，以及符合下方检测条件的其他软件包。这个命令需要 vfox 1.1.0 或更新的版本（用 `vfox --version` 查看）。
+`vfox link --detect zig` 可以链接机器上已有的 Zig，例如通过 Homebrew、Scoop、WinGet（未发布）、mise、asdf、zvm 安装的版本、自己解压的副本，以及符合下方检测条件的其他软件包。这个命令需要 vfox 1.1.0 或更新的版本（用 `vfox --version` 查看）。
 
 ```bash
 vfox link --detect zig
@@ -12,9 +12,10 @@ vfox 会列出插件找到的安装，你选择要链接的。`vfox link --detec
 
 ## 会找什么
 
-- 在 `PATH` 的各个目录中查找 `zig`（Windows 上是 `zig.exe`）。软件包安装的 Zig 还需满足下方的目录结构要求。符号链接会被追踪到真正存放可执行文件的目录，所以链接到 `/usr/lib/zig/zig` 的 `/usr/bin/zig` 会被报告为 `/usr/lib/zig`。
+- 在 `PATH` 的各个目录中查找 `zig`（Windows 上是 `zig.exe`）。软件包安装的 Zig 还需满足下方的目录结构要求。在 Linux 和 macOS 上，插件会跟随符号链接，所以指向 `/usr/lib/zig/zig` 的 `/usr/bin/zig` 会被报告为 `/usr/lib/zig`。在 Windows 上，插件不解析符号链接的目标。
 - 版本管理器（Linux 和 macOS）：mise（`~/.local/share/mise/installs/zig`）、asdf（`~/.asdf/installs/zig`）和 zvm（`~/.zvm`）。它们为每个版本保存一个目录；mise 和 asdf 还会再往下查一层，因为它们可能在版本目录里再放一层文件夹。Windows 上同样查找 mise（`%USERPROFILE%\.local\share\mise\installs\zig`）和 zvm（`%USERPROFILE%\.zvm`）。
 - Windows 上 Scoop 的应用（`%USERPROFILE%\scoop\apps\zig`）。
+- 未发布：在 Windows 上，插件会在当前用户的 `%LOCALAPPDATA%\Microsoft\WinGet\Packages` 和全机的 `%ProgramFiles%\WinGet\Packages` 中查找 WinGet 软件包。插件只在这些目录下的 `zig.zig_<来源>` 包目录及其直接子目录中查找 `zig.exe` 和标准库。WinGet 加入 `PATH` 的 `Links` 目录中只有指向 `zig.exe` 的链接，没有标准库。
 - 系统目录：Linux 和 macOS 上的 `/usr/local`、`/opt`、`/usr/lib`，以及 Windows 上的 `C:\Program Files\zig`。每个目录本身及其下一层子目录都会被查找，所以 `/opt/zig-linux-x86_64-0.12.1` 能被找到。
 
 ## 什么样的目录算作 Zig

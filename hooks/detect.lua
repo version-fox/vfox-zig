@@ -15,7 +15,7 @@
 local detect = require("detect_zig")
 
 --- Finds zig installations that vfox did not install, for `vfox link --detect zig`:
---- the ones on PATH, the system directories, and those of Scoop, mise, asdf and zvm.
+--- the ones on PATH, the system directories, and those of Scoop, WinGet, mise, asdf and zvm.
 --- Each entry names the version the way `zig version` prints it, which is the name
 --- `vfox install` gives the same release.
 --- @param ctx table Empty table used as context, for future extension

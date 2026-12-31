@@ -13,14 +13,18 @@
 -- limitations under the License.
 
 local test = require("vfox.test")
+local local_data = "D:\\Local Data"
+local winget = local_data .. "\\Microsoft\\WinGet"
 local plugin = test.load({
     os = "windows",
     arch = "amd64",
     env = {
         USERPROFILE = "C:\\Users\\u",
+        LOCALAPPDATA = local_data,
         ProgramFiles = "C:\\Program Files",
         VFOX_HOME = "D:\\VFox\\",
-        PATH = "C:\\Tools;C:\\Users\\u\\scoop\\shims;C:\\Users\\u\\.vfox\\cache\\zig\\v-0.12.0;C:\\Zig;C:\\Program Files (x86)\\Zig;D:\\vfox\\bin;D:\\vfox-tools",
+        PATH = winget
+            .. "\\Links;C:\\Tools;C:\\Users\\u\\scoop\\shims;C:\\Users\\u\\.vfox\\cache\\zig\\v-0.12.0;C:\\Zig;C:\\Program Files (x86)\\Zig;D:\\vfox\\bin;D:\\vfox-tools",
     },
 })
 
@@ -112,6 +116,27 @@ add_zig("C:\\Users\\u\\scoop\\apps\\zig\\current", "0.11.0")
 -- A system directory from an installer.
 add_zig("C:\\Program Files\\zig", "0.10.0")
 
+-- WinGet puts only a link on PATH. The executable and library belong to the unpacked archive.
+local link = norm(winget .. "\\Links\\zig.exe")
+files[link] = true
+versions[link] = "0.17.1"
+local packages = winget .. "\\Packages"
+local package_name = "zig.zig_Microsoft.Winget.Source_8wekyb3d8bbwe"
+local archive = "zig-x86_64-windows-0.17.1"
+local user_zig = packages .. "\\" .. package_name .. "\\" .. archive
+children[norm(packages)] = { package_name, "Other.zig.zig_Source", "zigXzig_Source" }
+children[norm(packages .. "\\" .. package_name)] = { archive }
+add_zig(user_zig, "0.17.1")
+-- A different package can bundle its own Zig. Neither name is the zig.zig package ID.
+add_zig(packages .. "\\Other.zig.zig_Source", "0.18.0")
+add_zig(packages .. "\\zigXzig_Source", "0.19.0")
+
+-- Machine scope, with a mixed-case package ID and zig.exe directly in the package.
+local machine_packages = "C:\\Program Files\\WinGet\\Packages"
+local machine_zig = machine_packages .. "\\Zig.Zig_Source"
+children[norm(machine_packages)] = { "Zig.Zig_Source" }
+add_zig(machine_zig, "0.17.0")
+
 local found = plugin:Detect({})
 local lines = {}
 for _, item in ipairs(found) do
@@ -124,6 +149,8 @@ local expected = {
     "0.13.0 C:\\Tools (on PATH)",
     "0.14.0-dev.1+abc123 C:\\Zig (on PATH)",
     "0.15.0 D:\\vfox-tools (on PATH)",
+    "0.17.0 " .. machine_zig .. " (installed by WinGet)",
+    "0.17.1 " .. user_zig .. " (installed by WinGet)",
 }
 assert(
     #lines == #expected,
