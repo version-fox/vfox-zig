@@ -2,7 +2,7 @@
 
 [中文](zh-CN/link.md) | [English](link.md)
 
-`vfox link --detect zig` can link an existing Zig from Homebrew, Scoop, WinGet, mise, asdf, zvm, an unpacked archive, or another package that meets the checks below. It needs vfox 1.1.0 or later (`vfox --version`).
+`vfox link --detect zig` can link an existing Zig from Homebrew, Scoop, WinGet (Unreleased), mise, asdf, zvm, an unpacked archive, or another package that meets the checks below. It needs vfox 1.1.0 or later (`vfox --version`).
 
 ```bash
 vfox link --detect zig
@@ -15,7 +15,7 @@ vfox lists what the plugin found and links what you pick. `vfox link --detect -y
 - The directories on `PATH` are searched for `zig` (`zig.exe` on Windows). Package installs are subject to the layout checks below. On Linux and macOS the plugin follows symbolic links, so `/usr/bin/zig` that links to `/usr/lib/zig/zig` is reported as `/usr/lib/zig`. On Windows it does not resolve the link target.
 - The version managers, on Linux and macOS: mise (`~/.local/share/mise/installs/zig`), asdf (`~/.asdf/installs/zig`) and zvm (`~/.zvm`). Each keeps a directory per version, and mise and asdf are searched one level deeper as well, since they can keep the zig in a folder inside a version's directory. On Windows, mise (`%USERPROFILE%\.local\share\mise\installs\zig`) and zvm (`%USERPROFILE%\.zvm`) are searched the same way.
 - Scoop's apps (`%USERPROFILE%\scoop\apps\zig`) on Windows.
-- WinGet packages on Windows: `%LOCALAPPDATA%\Microsoft\WinGet\Packages` for the current user and `%ProgramFiles%\WinGet\Packages` for the machine. The plugin checks each `zig.zig_<source>` directory and its immediate subdirectories for `zig.exe` and its library. WinGet's `Links` directory on `PATH` contains only a link to `zig.exe`, not the library.
+- Unreleased: on Windows, the plugin looks for WinGet packages in `%LOCALAPPDATA%\Microsoft\WinGet\Packages` for the current user and `%ProgramFiles%\WinGet\Packages` for the machine. The plugin checks each `zig.zig_<source>` directory and its immediate subdirectories for `zig.exe` and its library. WinGet's `Links` directory on `PATH` contains only a link to `zig.exe`, not the library.
 - The system directories: `/usr/local`, `/opt` and `/usr/lib` on Linux and macOS, and `C:\Program Files\zig` on Windows. Each is searched itself and one level below it, so `/opt/zig-linux-x86_64-0.12.1` is found.
 
 ## What counts as a Zig
